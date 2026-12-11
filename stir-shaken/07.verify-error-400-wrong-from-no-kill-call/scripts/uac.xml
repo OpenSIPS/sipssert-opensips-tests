@@ -52,6 +52,7 @@
       <ereg regexp=".+" search_in="hdr" header="Record-Route:" occurence="2" check_it_inverse="true" assign_to="dummy"/>
       <!-- there should only be no Route header -->
       <ereg regexp=".+" start_line="true" search_in="hdr" header="Route:" check_it_inverse="true" assign_to="dummy"/>
+      <ereg regexp="cause=400" search_in="hdr" header="Reason:" check_it="true" assign_to="dummy"/>
     </action>
   </recv>
 
