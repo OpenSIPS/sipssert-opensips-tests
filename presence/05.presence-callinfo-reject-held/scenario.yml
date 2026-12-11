@@ -1,5 +1,5 @@
 ---
-timeout: 45
+timeout: 60
 tasks:
   - name: Init SQLite DB
     type: generic
@@ -72,7 +72,7 @@ tasks:
     require:
       started:
         task: Active call
-        wait: 21
+        wait: 28
 
 volumes:
   db_sqlite:

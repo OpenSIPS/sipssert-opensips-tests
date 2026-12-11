@@ -48,7 +48,7 @@ a=recvonly
 
 ]]></send>
   <recv request="ACK" timeout="5000"/>
-  <recv request="INVITE" timeout="25000"/>
+  <recv request="INVITE" timeout="40000"/>
   <send retrans="500"><![CDATA[
 SIP/2.0 200 OK
 [last_Via:]

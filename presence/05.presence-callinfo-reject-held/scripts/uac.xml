@@ -80,7 +80,7 @@ Contact: <sip:sipp@[local_ip]:[local_port]>
 Content-Length: 0
 
 ]]></send>
-  <pause milliseconds="19000"/>
+  <pause milliseconds="25000"/>
   <send retrans="500"><![CDATA[
 INVITE [next_url] SIP/2.0
 Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
@@ -120,7 +120,7 @@ Contact: <sip:sipp@[local_ip]:[local_port]>
 Content-Length: 0
 
 ]]></send>
-  <pause milliseconds="2000"/>
+  <pause milliseconds="10000"/>
 
   <send retrans="500"><![CDATA[
 BYE [next_url] SIP/2.0
