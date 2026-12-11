@@ -28,11 +28,10 @@ tasks:
           task: OpenSIPS
           wait: 0.5
 
-  # check identity header after call
   - name: MI check identity header
     type: opensips-mi
     script: scripts/check-identity.py
     require:
-      after:
+      started:
         task: SIPP UAC
-        wait: 0.5
+        wait: 3
