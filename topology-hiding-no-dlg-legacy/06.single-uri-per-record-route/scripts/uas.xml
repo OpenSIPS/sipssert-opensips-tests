@@ -90,6 +90,8 @@
     ]]>
   </send>
 
+  <pause milliseconds="200"/>
+
   <send retrans="1000" start_txn="UPDATE">
     <![CDATA[
 

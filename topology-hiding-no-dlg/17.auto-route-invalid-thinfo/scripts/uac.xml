@@ -60,6 +60,8 @@
     ]]>
   </send>
 
+  <pause milliseconds="200"/>
+
   <send start_txn="bye">
     <![CDATA[
 
