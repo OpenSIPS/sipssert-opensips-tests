@@ -42,12 +42,24 @@ def check_list(list, id, log):
 
 
 if __name__ == "__main__":
-    jwt = install_and_import("PyJWT", "jwt")
-
     dialogs = handler.execute("dlg_list_ctx")['Dialogs']
     json_dlg = json.loads(json.dumps(dialogs))
+
+    if not json_dlg:
+        print("no dialog found: either none was created, or the call was torn "
+              "down before this check ran (identity_cache lives only for the "
+              "lifetime of the dialog)")
+        sys.exit(1)
+
     # catch identity header in dialogs
-    identity_cache = json_dlg[0]['context']['values'][0]['identity_cache']
+    try:
+        identity_cache = json_dlg[0]['context']['values'][0]['identity_cache']
+    except (KeyError, IndexError) as e:
+        print("dialog carries no identity_cache value: %r" % e)
+        print(json.dumps(json_dlg[0], indent=2))
+        sys.exit(1)
+
+    jwt = install_and_import("PyJWT", "jwt")
     # Clean Identity data
     identity_cache = identity_cache.replace("Identity: ", "").replace("\\r\\n", "")
     identity_cache_list = identity_cache.split(";")
