@@ -17,6 +17,8 @@ tests:
   - startup
   - stir-shaken
   - topology-hiding
+  - topology-hiding-no-dlg
+  - topology-hiding-no-dlg-legacy
   - uac-auth
 os:
   - ubuntu-latest
