@@ -37,9 +37,9 @@ tasks:
     stir_shaken_origid: "toto"
     stir_shaken_private_key: |
       -----BEGIN EC PRIVATE KEY-----
-      MHcCAQEEIIOvgr23lbJ5rIOhiF+LR/VU4piEc1EYLT1CF5SN5HtZoAoGCCqGSM49
-      AwEHoUQDQgAEuyQP0hteN1oKDUxo/2zvTp+0ppJ2IntNSdu36QFsUPDsCWlr4iTU
-      MsjPtD+XQ58xQEf6n/zTE9cwZhs46NJWdA==
+      MHcCAQEEIIjkhaIA3g9WmcxOC046LY9FfMQdhczI66kIFX86pAW2oAoGCCqGSM49
+      AwEHoUQDQgAE3OPJ/pLQcxn2TN6+GdOV14U3wm2JVm1vi75aHUyqaCp1S8Ui/iUq
+      FtsKCZzOXi5Zm4yy5chj9IiSTHrUryq/2Q==
       -----END EC PRIVATE KEY-----
     
     require:
