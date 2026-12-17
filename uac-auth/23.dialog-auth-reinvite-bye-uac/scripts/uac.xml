@@ -148,7 +148,7 @@
   <!-- definition of the call length repartition table (unit is ms)     -->
   <CallLengthRepartition value="500"/>
 
-  <pause/>
+  <pause milliseconds="1000"/>
 
   <recv request="BYE" crlf="true" rrs="true">
     <action>
