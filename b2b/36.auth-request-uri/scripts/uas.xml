@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE scenario SYSTEM "sipp.dtd">
+
+<!-- The far end challenges the first INVITE. The INVITE with credentials
+     must go to the request URI of the first one (with user=phone), and the
+     digest must be computed over that URI. -->
+<scenario name="UAS: the INVITE with credentials keeps the request URI">
+  <Global variables="domain,username,password,nonce" />
+
+  <recv request="INVITE" crlf="true">
+    <action>
+      <ereg regexp="INVITE (sip:[^ ]*) SIP/2.0" search_in="msg" check_it="true" assign_to="dummy,ruri1"/>
+    </action>
+  </recv>
+
+  <send>
+    <![CDATA[
+
+      SIP/2.0 401 Unauthorized
+      [last_Via:]
+      [last_From:]
+      [last_To:];tag=[pid]SIPpTag01[call_number]
+      [last_Call-ID:]
+      [last_CSeq:]
+      WWW-Authenticate: Digest realm="[domain]", nonce="[nonce]"
+      Content-Length: 0
+
+    ]]>
+  </send>
+
+  <recv request="ACK" crlf="true">
+  </recv>
+
+  <recv request="INVITE" crlf="true" rrs="true">
+    <action>
+      <ereg regexp="INVITE (sip:[^ ]*) SIP/2.0" search_in="msg" check_it="true" assign_to="dummy,ruri2"/>
+      <ereg regexp="uri=\"([^\"]*)\"" search_in="hdr" header="Authorization:" check_it="true" assign_to="dummy,digest_uri"/>
+      <verifyauth assign_to="authvalid" username="[username]" password="[password]" />
+      <!-- the same request URI as the first INVITE (the bug: the To URI, without user=phone) -->
+      <strcmp assign_to="diff_ruri" variable="ruri1" variable2="ruri2"/>
+      <test assign_to="same_ruri" variable="diff_ruri" compare="equal" value="0"/>
+      <!-- and the digest names that URI -->
+      <strcmp assign_to="diff_digest" variable="ruri1" variable2="digest_uri"/>
+      <test assign_to="same_digest" variable="diff_digest" compare="equal" value="0"/>
+    </action>
+  </recv>
+
+  <nop hide="true" test="same_ruri" next="ruri_ok" />
+  <nop>
+    <action>
+      <log message="the INVITE with credentials went to [$ruri2], the first INVITE to [$ruri1]"/>
+      <error message="the INVITE with credentials does not keep the request URI"/>
+    </action>
+  </nop>
+  <label id="ruri_ok"/>
+
+  <nop hide="true" test="same_digest" next="digest_ok" />
+  <nop>
+    <action>
+      <log message="the digest names [$digest_uri], the request URI is [$ruri1]"/>
+      <error message="the digest does not name the request URI"/>
+    </action>
+  </nop>
+  <label id="digest_ok"/>
+
+  <nop hide="true" test="authvalid" next="goodauth" />
+  <send>
+    <![CDATA[
+
+      SIP/2.0 403 Bad credentials
+      [last_Via:]
+      [last_From:]
+      [last_To:];tag=[pid]SIPpTag02[call_number]
+      [last_Call-ID:]
+      [last_CSeq:]
+      Content-Length: 0
+
+    ]]>
+  </send>
+  <recv request="ACK" next="end" crlf="true">
+  </recv>
+
+  <label id="goodauth"/>
+  <send retrans="500">
+    <![CDATA[
+
+      SIP/2.0 200 OK
+      [last_Via:]
+      [last_From:]
+      [last_To:];tag=[pid]SIPpTag02[call_number]
+      [last_Call-ID:]
+      [last_CSeq:]
+      [last_Record-Route:]
+      Contact: <sip:[local_ip]:[local_port]>
+      Content-Type: application/sdp
+      Content-Length: [len]
+
+      v=0
+      o=user1 53655765 2353687637 IN IP[local_ip_type] [local_ip]
+      s=-
+      c=IN IP[media_ip_type] [media_ip]
+      t=0 0
+      m=audio [media_port] RTP/AVP 0
+      a=rtpmap:0 PCMU/8000
+
+    ]]>
+  </send>
+
+  <recv request="ACK" rtd="true" crlf="true">
+  </recv>
+
+  <recv request="BYE" crlf="true">
+  </recv>
+
+  <send>
+    <![CDATA[
+
+      SIP/2.0 200 OK
+      [last_Via:]
+      [last_From:]
+      [last_To:]
+      [last_Call-ID:]
+      [last_CSeq:]
+      Contact: <sip:[local_ip]:[local_port]>
+      Content-Length: 0
+
+    ]]>
+  </send>
+  <nop next="done"/>
+
+  <label id="end"/>
+  <nop>
+    <action>
+      <error message="the INVITE with credentials was refused"/>
+    </action>
+  </nop>
+  <label id="done"/>
+
+  <Reference variables="dummy,domain,username,password,nonce,ruri1,ruri2,digest_uri,diff_ruri,diff_digest,same_ruri,same_digest"/>
+
+</scenario>
