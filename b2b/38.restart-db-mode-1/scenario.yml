@@ -1,0 +1,65 @@
+---
+# OpenSIPS is restarted while the call is up; the second one loads the call
+# from the database (db_mode 1, write through) and must carry its BYE.
+timeout: 30
+
+tasks:
+  - name: Init SQLite DB
+    type: generic
+    image: alpine
+    volumes:
+      - db_sqlite
+    args: cp /home/opensips.db /var/lib/opensips/db_sqlite/opensips.db
+
+  - name: OpenSIPS
+    type: opensips
+    volumes:
+      - db_sqlite
+    require:
+      after:
+        task: Init SQLite DB
+        wait: 1
+
+  - name: SIPP UAS
+    type: uas-sipp
+    config_file: scripts/uas.xml
+    duration: 20000
+    require: OpenSIPS
+
+  - name: SIPP UAC
+    type: uac-sipp
+    config_file: scripts/uac.xml
+    username: {{ username }}
+    remote: {{ uas_ip }}:{{ uas_port }}
+    duration: 20000
+    require:
+      started:
+        task: SIPP UAS
+        wait: 0.5
+
+  # after the in-dialog OPTIONS of the callee: stop OpenSIPS
+  - name: Stop OpenSIPS
+    type: opensips-mi
+    args: kill
+    require:
+      started:
+        task: SIPP UAC
+        wait: 3
+
+  # the same OpenSIPS again, on the same database
+  - name: OpenSIPS again
+    type: opensips
+    volumes:
+      - db_sqlite
+    checklogs:
+      none:
+        - "Bad tuple replication type"
+    require:
+      stopped:
+        task: OpenSIPS
+        wait: 0.5
+
+volumes:
+  db_sqlite:
+    bind: /var/lib/opensips/db_sqlite
+    mode: rw
