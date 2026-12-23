@@ -1,0 +1,34 @@
+---
+timeout: 20
+
+tasks:
+  - name: OpenSIPS
+    type: opensips
+
+  - name: SIPP UAS
+    type: uas-sipp
+    config_file: scripts/uas.xml
+    require: OpenSIPS
+
+  - name: Register
+    type: uac-sipp
+    config_file: scripts/register.xml
+    username: {{ username }}
+    remote: {{ opensips_ip }}:{{ opensips_port }}
+    keys:
+      contact_ip: {{ uas_ip }}
+      contact_port: {{ uas_port }}
+    require:
+      started:
+        task: SIPP UAS
+        wait: 0.5
+
+  - name: SIPP UAC
+    type: uac-sipp
+    config_file: scripts/uac.xml
+    username: {{ username }}
+    remote: {{ opensips_ip }}:{{ opensips_port }}
+    require:
+      after:
+        task: Register
+        wait: 0.5
