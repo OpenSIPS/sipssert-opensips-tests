@@ -51,6 +51,17 @@ Checks that forwarding a malformed multipart body with an empty first part does 
 
 Checks that forwarding a multipart body with a valid empty part does not crash OpenSIPS.
 
+### Transformations
+
+Checks script transformations through the values OpenSIPS puts in the headers of a reply.
+
+#### 01.re-subst-chain
+
+Checks that `re.subst` transformations give the same value in one chain as in a statement each:
+1. SIPp sends an OPTIONS to OpenSIPS
+2. OpenSIPS applies two and three `re.subst` in one chain, a chain whose second expression matches nothing, and a chain between other transformations, and returns each value in a header of the 200 reply
+3. SIPp checks every value
+
 ### Registrations
 
 Performs registration tests:

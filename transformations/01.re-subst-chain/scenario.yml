@@ -1,0 +1,14 @@
+---
+timeout: 15
+
+tasks:
+  - name: OpenSIPS
+    type: opensips
+
+  - name: SIPP UAC
+    type: uac-sipp
+    config_file: scripts/uac.xml
+    require:
+      started:
+        task: OpenSIPS
+        wait: 1
