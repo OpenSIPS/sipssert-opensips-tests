@@ -19,6 +19,7 @@ tests:
   - topology-hiding
   - topology-hiding-no-dlg
   - topology-hiding-no-dlg-legacy
+  - transformations
   - uac-auth
 os:
   - ubuntu-latest

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE scenario SYSTEM "sipp.dtd">
+
+<scenario name="re.subst in a chain">
+
+  <send retrans="500">
+    <![CDATA[
+
+      OPTIONS sip:[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      Max-Forwards: 70
+      From: <sip:sipp@[local_ip]:[local_port]>;tag=[call_number]
+      To: <sip:[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: 1 OPTIONS
+      Contact: <sip:sipp@[local_ip]:[local_port]>
+      Content-Length: 0
+
+    ]]>
+  </send>
+
+  <!-- the value "a&b+c": "&" becomes "%26" and "+" becomes "%2B" -->
+  <recv response="200">
+    <action>
+      <ereg regexp="v=a%26b%2Bc;end" search_in="hdr" header="X-Steps:" check_it="true" assign_to="dummy"/>
+      <ereg regexp="v=a%26b%2Bc;end" search_in="hdr" header="X-Chain:" check_it="true" assign_to="dummy"/>
+      <ereg regexp="v=a%26b%2BC;end" search_in="hdr" header="X-Chain3:" check_it="true" assign_to="dummy"/>
+      <ereg regexp="v=a%26b\+c;end" search_in="hdr" header="X-No-Match:" check_it="true" assign_to="dummy"/>
+      <ereg regexp="v=a%26b%2bc;end" search_in="hdr" header="X-Mixed:" check_it="true" assign_to="dummy"/>
+    </action>
+  </recv>
+
+  <Reference variables="dummy" />
+
+</scenario>
